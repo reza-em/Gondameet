@@ -1,8 +1,8 @@
-# Vocipher
+# Gondameet
 
 Self-hosted voice chat server. A lightweight, single-binary alternative to Discord focused on voice communication.
 
-**[vocipher.com](https://vocipher.com)**
+**[gondameet.com](https://gondameet.com)**
 
 ## Features
 
@@ -23,14 +23,14 @@ Self-hosted voice chat server. A lightweight, single-binary alternative to Disco
 ## Quick Start
 
 ```bash
-git clone https://github.com/kidandcat/vocipher.git
-cd vocipher
+git clone https://github.com/kidandcat/gondameet.git
+cd gondameet
 
 # Build
 make build
 
 # Run
-./vocipher
+./gondameet
 ```
 
 The server starts at `http://localhost:8090`. Register a user, create a channel, and start talking.

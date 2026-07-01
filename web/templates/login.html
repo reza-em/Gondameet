@@ -9,8 +9,8 @@
                     <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
                 </svg>
             </div>
-            <h1 class="text-2xl font-bold">Vocipher</h1>
-            <p class="text-vc-muted text-sm mt-1">Jump in, talk with friends</p>
+            <h1 class="text-2xl font-bold" data-i18n="brand">Gondameet</h1>
+            <p class="text-vc-muted text-sm mt-1" data-i18n="login_subtitle">وارد شوید و با دوستانتان صحبت کنید</p>
         </div>
 
         {{if .Error}}
@@ -21,26 +21,26 @@
 
         <form method="POST" action="/login" class="space-y-4">
             <div>
-                <label class="block text-sm font-medium text-vc-muted mb-1.5">Username</label>
-                <input type="text" name="username" required autofocus
+                <label class="block text-sm font-medium text-vc-muted mb-1.5" data-i18n="username">ایمیل</label>
+                <input type="email" name="email" required autofocus
                     class="w-full px-4 py-2.5 bg-vc-bg border border-vc-border rounded-lg text-vc-text placeholder-vc-muted focus:outline-none focus:border-vc-accent focus:ring-1 focus:ring-vc-accent transition"
-                    placeholder="Enter username">
+                    placeholder="ایمیل خود را وارد کنید" data-i18n-placeholder="username_placeholder">
             </div>
             <div>
-                <label class="block text-sm font-medium text-vc-muted mb-1.5">Password</label>
+                <label class="block text-sm font-medium text-vc-muted mb-1.5" data-i18n="password">رمز عبور</label>
                 <input type="password" name="password" required
                     class="w-full px-4 py-2.5 bg-vc-bg border border-vc-border rounded-lg text-vc-text placeholder-vc-muted focus:outline-none focus:border-vc-accent focus:ring-1 focus:ring-vc-accent transition"
-                    placeholder="Enter password">
+                    placeholder="رمز عبور را وارد کنید" data-i18n-placeholder="password_placeholder">
             </div>
             <button type="submit"
                 class="w-full py-2.5 bg-vc-accent hover:bg-vc-accent/80 text-white font-medium rounded-lg transition">
-                Log In
+                <span data-i18n="login">ورود</span>
             </button>
         </form>
 
         <div class="mt-6 text-center">
-            <p class="text-vc-muted text-sm">Don't have an account?</p>
-            <a href="/register" class="text-vc-accent hover:text-vc-accent2 text-sm font-medium transition">Create one</a>
+            <p class="text-vc-muted text-sm" data-i18n="no_account">حساب کاربری ندارید؟</p>
+            <a href="/register" class="text-vc-accent hover:text-vc-accent2 text-sm font-medium transition" data-i18n="register">ثبت‌نام کنید</a>
         </div>
     </div>
 </div>

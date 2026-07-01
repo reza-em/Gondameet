@@ -8,8 +8,8 @@
                     <path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
                 </svg>
             </div>
-            <h1 class="text-2xl font-bold">Create Account</h1>
-            <p class="text-vc-muted text-sm mt-1">Pick a username and get started</p>
+            <h1 class="text-2xl font-bold" data-i18n="register_title">ساخت حساب کاربری</h1>
+            <p class="text-vc-muted text-sm mt-1" data-i18n="register_subtitle">ایمیل خود را وارد کنید و شروع کنید</p>
         </div>
 
         {{if .Error}}
@@ -20,26 +20,26 @@
 
         <form method="POST" action="/register" class="space-y-4">
             <div>
-                <label class="block text-sm font-medium text-vc-muted mb-1.5">Username</label>
-                <input type="text" name="username" required autofocus minlength="2" maxlength="20"
+                <label class="block text-sm font-medium text-vc-muted mb-1.5" data-i18n="username">ایمیل</label>
+                <input type="email" name="email" required autofocus
                     class="w-full px-4 py-2.5 bg-vc-bg border border-vc-border rounded-lg text-vc-text placeholder-vc-muted focus:outline-none focus:border-vc-accent focus:ring-1 focus:ring-vc-accent transition"
-                    placeholder="Choose a username">
+                    placeholder="ایمیل خود را وارد کنید" data-i18n-placeholder="register_username_placeholder">
             </div>
             <div>
-                <label class="block text-sm font-medium text-vc-muted mb-1.5">Password</label>
+                <label class="block text-sm font-medium text-vc-muted mb-1.5" data-i18n="password">رمز عبور</label>
                 <input type="password" name="password" required minlength="4"
                     class="w-full px-4 py-2.5 bg-vc-bg border border-vc-border rounded-lg text-vc-text placeholder-vc-muted focus:outline-none focus:border-vc-accent focus:ring-1 focus:ring-vc-accent transition"
-                    placeholder="Choose a password">
+                    placeholder="یک رمز عبور انتخاب کنید" data-i18n-placeholder="register_password_placeholder">
             </div>
             <button type="submit"
                 class="w-full py-2.5 bg-vc-accent hover:bg-vc-accent/80 text-white font-medium rounded-lg transition">
-                Create Account
+                <span data-i18n="create_account">ساخت حساب</span>
             </button>
         </form>
 
         <div class="mt-6 text-center">
-            <p class="text-vc-muted text-sm">Already have an account?</p>
-            <a href="/login" class="text-vc-accent hover:text-vc-accent2 text-sm font-medium transition">Log in</a>
+            <p class="text-vc-muted text-sm" data-i18n="has_account">قبلاً حساب ساخته‌اید؟</p>
+            <a href="/login" class="text-vc-accent hover:text-vc-accent2 text-sm font-medium transition" data-i18n="login">ورود</a>
         </div>
     </div>
 </div>

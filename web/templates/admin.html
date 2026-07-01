@@ -1,0 +1,443 @@
+{{template "layout.html" .}}
+{{define "content"}}
+<div id="admin-dashboard" class="min-h-screen bg-vc-bg text-vc-text flex">
+    <aside class="w-72 shrink-0 bg-vc-sidebar border-l border-vc-border p-4 flex flex-col">
+        <div class="mb-6 text-right">
+            <div class="flex items-center justify-start gap-3 text-right">
+                <div class="min-w-0 text-right">
+                    <div id="admin-app-name-preview" class="text-lg font-bold" data-i18n="brand">Gondameet</div>
+                    <div class="text-xs text-vc-muted mt-0.5">پنل مدیریت</div>
+                </div>
+                <div id="admin-logo-preview" class="w-10 h-10 shrink-0 rounded-lg bg-vc-accent/20 text-vc-accent flex items-center justify-center font-bold">G</div>
+            </div>
+            <div class="mt-4 rounded-lg border border-vc-border bg-vc-bg/60 p-3 text-xs text-vc-muted">
+                احراز هویت مدیر باید از طریق نشست backend انجام شود. این صفحه فقط لایه مدیریتی UI را آماده می‌کند.
+            </div>
+        </div>
+
+        <nav class="space-y-1 text-sm" aria-label="Admin navigation">
+            <button type="button" data-admin-nav="dashboard" onclick="showAdminPage('dashboard')" class="admin-nav-item w-full text-right px-3 py-2 rounded-lg bg-vc-accent/20 text-vc-accent">داشبورد</button>
+            <button type="button" data-admin-nav="users" onclick="showAdminPage('users')" class="admin-nav-item w-full text-right px-3 py-2 rounded-lg hover:bg-vc-hover text-vc-text">کاربران</button>
+            <button type="button" data-admin-nav="rooms" onclick="showAdminPage('rooms')" class="admin-nav-item w-full text-right px-3 py-2 rounded-lg hover:bg-vc-hover text-vc-text">اتاق‌ها</button>
+            <button type="button" data-admin-nav="sessions" onclick="showAdminPage('sessions')" class="admin-nav-item w-full text-right px-3 py-2 rounded-lg hover:bg-vc-hover text-vc-text">نشست‌های زنده</button>
+            <button type="button" data-admin-nav="files" onclick="showAdminPage('files')" class="admin-nav-item w-full text-right px-3 py-2 rounded-lg hover:bg-vc-hover text-vc-text">فایل‌های مشترک</button>
+            <button type="button" data-admin-nav="chat" onclick="showAdminPage('chat')" class="admin-nav-item w-full text-right px-3 py-2 rounded-lg hover:bg-vc-hover text-vc-text">مدیریت گفتگو</button>
+            <button type="button" data-admin-nav="settings" onclick="showAdminPage('settings')" class="admin-nav-item w-full text-right px-3 py-2 rounded-lg hover:bg-vc-hover text-vc-text">تنظیمات سیستم</button>
+            <button type="button" data-admin-nav="branding" onclick="showAdminPage('branding')" class="admin-nav-item w-full text-right px-3 py-2 rounded-lg hover:bg-vc-hover text-vc-text">برندینگ</button>
+        </nav>
+
+        <div class="mt-auto pt-6 space-y-3 text-xs text-vc-muted">
+            <div>نقش فعلی: <span class="text-vc-yellow">مدیر</span></div>
+            <a href="/logout" class="flex items-center justify-center rounded-lg border border-vc-red/30 bg-vc-red/10 px-3 py-2 text-sm text-vc-red transition hover:bg-vc-red/20">
+                خروج از حساب کاربری
+            </a>
+        </div>
+    </aside>
+
+    <main class="flex-1 min-w-0 p-6 space-y-6 overflow-y-auto">
+        <header class="flex flex-wrap items-center justify-between gap-4 text-right">
+            <div class="text-right">
+                <h1 class="text-2xl font-bold">داشبورد مدیریت</h1>
+                <p class="text-sm text-vc-muted mt-1">مدیریت کاربران، اتاق‌ها، نشست‌های زنده و تنظیمات برند</p>
+            </div>
+            <div class="px-3 py-2 rounded-lg bg-vc-green/20 text-vc-green text-sm">وضعیت سیستم: پایدار</div>
+        </header>
+
+        <section data-admin-page="dashboard" class="admin-page space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="rounded-lg bg-vc-sidebar border border-vc-border p-4">
+                    <div class="text-sm text-vc-muted">کاربران فعال</div>
+                    <div class="text-3xl font-bold mt-2">{{.ActiveUsers}}</div>
+                    <div class="text-xs text-vc-green mt-2">بر اساس نشست‌های فعال دیتابیس</div>
+                </div>
+                <div class="rounded-lg bg-vc-sidebar border border-vc-border p-4">
+                    <div class="text-sm text-vc-muted">اتاق‌های فعال</div>
+                    <div class="text-3xl font-bold mt-2">۳</div>
+                    <div class="text-xs text-vc-muted mt-2">اتاق عمومی، جلسه ۱، تست</div>
+                </div>
+                <div class="rounded-lg bg-vc-sidebar border border-vc-border p-4">
+                    <div class="text-sm text-vc-muted">نشست‌های زنده</div>
+                    <div class="text-3xl font-bold mt-2">۲</div>
+                    <div class="text-xs text-vc-yellow mt-2">۱ اشتراک صفحه فعال</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                <div class="rounded-lg bg-vc-sidebar border border-vc-border p-4">
+                    <h2 class="font-semibold mb-3">فعالیت اخیر</h2>
+                    <div class="space-y-2 text-sm">
+                        <div class="rounded-lg bg-vc-bg/60 p-3">علی وارد اتاق عمومی شد</div>
+                        <div class="rounded-lg bg-vc-bg/60 p-3">سارا میکروفون خود را قطع کرد</div>
+                        <div class="rounded-lg bg-vc-bg/60 p-3">مریم اشتراک صفحه را فعال کرد</div>
+                    </div>
+                </div>
+                <div class="rounded-lg bg-vc-sidebar border border-vc-border p-4">
+                    <h2 class="font-semibold mb-3">سلامت قابلیت‌ها</h2>
+                    <div class="grid grid-cols-2 gap-3 text-sm">
+                        <div class="rounded-lg bg-vc-bg/60 p-3"><span class="text-vc-muted">گفتگو</span><div class="text-vc-green mt-1">فعال</div></div>
+                        <div class="rounded-lg bg-vc-bg/60 p-3"><span class="text-vc-muted">تخته سفید</span><div class="text-vc-green mt-1">فعال</div></div>
+                        <div class="rounded-lg bg-vc-bg/60 p-3"><span class="text-vc-muted">اشتراک صفحه</span><div class="text-vc-green mt-1">فعال</div></div>
+                        <div class="rounded-lg bg-vc-bg/60 p-3"><span class="text-vc-muted">فایل</span><div class="text-vc-yellow mt-1">نمایشی</div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section data-admin-page="users" class="admin-page hidden space-y-4">
+            <div class="rounded-lg bg-vc-sidebar border border-vc-border p-4">
+                <h2 class="font-semibold mb-4">ایجاد کاربر</h2>
+                <form onsubmit="addAdminUser(event)" class="grid grid-cols-1 md:grid-cols-5 gap-3">
+                    <input id="admin-new-username" type="email" required placeholder="ایمیل" class="px-3 py-2 rounded-lg bg-vc-bg border border-vc-border focus:outline-none focus:border-vc-accent">
+                    <input id="admin-new-password" type="password" required minlength="4" placeholder="رمز عبور" class="px-3 py-2 rounded-lg bg-vc-bg border border-vc-border focus:outline-none focus:border-vc-accent">
+                    <select id="admin-new-role" class="px-3 py-2 rounded-lg bg-vc-bg border border-vc-border focus:outline-none focus:border-vc-accent">
+                        <option value="user">کاربر</option>
+                        <option value="admin">مدیر</option>
+                    </select>
+                    <select id="admin-new-status" class="px-3 py-2 rounded-lg bg-vc-bg border border-vc-border focus:outline-none focus:border-vc-accent">
+                        <option value="active">فعال</option>
+                        <option value="blocked">مسدود</option>
+                    </select>
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-vc-accent hover:bg-vc-accent/80 text-white">ایجاد</button>
+                </form>
+            </div>
+
+            <div class="rounded-lg bg-vc-sidebar border border-vc-border overflow-hidden">
+                <div class="p-4 border-b border-vc-border flex items-center justify-between">
+                    <h2 class="font-semibold">مدیریت کاربران</h2>
+                    <span id="admin-users-count" class="text-xs text-vc-muted">در حال دریافت از دیتابیس...</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-right">
+                        <thead class="bg-vc-bg/60 text-vc-muted">
+                            <tr>
+                                <th class="p-3 font-medium">ایمیل</th>
+                                <th class="p-3 font-medium">نقش</th>
+                                <th class="p-3 font-medium">وضعیت</th>
+                                <th class="p-3 font-medium">آخرین فعالیت</th>
+                                <th class="p-3 font-medium">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-users-table" class="divide-y divide-vc-border">
+                            <tr id="admin-users-empty-state">
+                                <td class="p-4 text-vc-muted text-center" colspan="5">
+                                    کاربری برای نمایش وجود ندارد.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section data-admin-page="rooms" class="admin-page hidden space-y-4">
+            <div class="rounded-lg bg-vc-sidebar border border-vc-border p-4">
+                <h2 class="font-semibold mb-4">ایجاد اتاق</h2>
+                <form onsubmit="addAdminMockRoom(event)" class="flex flex-col md:flex-row gap-3">
+                    <input id="admin-new-room" type="text" required placeholder="نام اتاق" class="flex-1 px-3 py-2 rounded-lg bg-vc-bg border border-vc-border focus:outline-none focus:border-vc-accent">
+                    <button type="submit" class="px-4 py-2 rounded-lg bg-vc-accent hover:bg-vc-accent/80 text-white">ایجاد</button>
+                </form>
+            </div>
+            <div id="admin-room-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="admin-room-card rounded-lg bg-vc-sidebar border border-vc-border p-4">
+                    <div class="font-medium">اتاق عمومی</div>
+                    <div class="text-xs text-vc-muted mt-1">۲ شرکت‌کننده</div>
+                    <div class="mt-3 text-sm text-vc-muted">علی، رضا</div>
+                    <button type="button" data-admin-delete-room class="mt-4 px-3 py-1.5 rounded bg-vc-red/20 text-vc-red text-sm">حذف</button>
+                </div>
+                <div class="admin-room-card rounded-lg bg-vc-sidebar border border-vc-border p-4">
+                    <div class="font-medium">اتاق جلسه ۱</div>
+                    <div class="text-xs text-vc-muted mt-1">۲ شرکت‌کننده</div>
+                    <div class="mt-3 text-sm text-vc-muted">مریم، سارا</div>
+                    <button type="button" data-admin-delete-room class="mt-4 px-3 py-1.5 rounded bg-vc-red/20 text-vc-red text-sm">حذف</button>
+                </div>
+                <div class="admin-room-card rounded-lg bg-vc-sidebar border border-vc-border p-4">
+                    <div class="font-medium">اتاق تست</div>
+                    <div class="text-xs text-vc-muted mt-1">۱ شرکت‌کننده</div>
+                    <div class="mt-3 text-sm text-vc-muted">تک کاربر</div>
+                    <button type="button" data-admin-delete-room class="mt-4 px-3 py-1.5 rounded bg-vc-red/20 text-vc-red text-sm">حذف</button>
+                </div>
+            </div>
+        </section>
+
+        <section data-admin-page="sessions" class="admin-page hidden space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="rounded-lg bg-vc-sidebar border border-vc-border p-4">
+                    <div class="text-sm text-vc-muted">ظرفیت جلسه</div>
+                    <div class="text-3xl font-bold mt-2">۱۰۰</div>
+                    <div class="text-xs text-vc-green mt-2">۳ نفر آنلاین در داده نمایشی</div>
+                </div>
+                <div class="rounded-lg bg-vc-sidebar border border-vc-border p-4">
+                    <div class="text-sm text-vc-muted">میکروفون‌های روشن</div>
+                    <div class="text-3xl font-bold mt-2">۲</div>
+                    <div class="text-xs text-vc-muted mt-2">برای جلسه شلوغ قابل پایش</div>
+                </div>
+                <div class="rounded-lg bg-vc-sidebar border border-vc-border p-4">
+                    <div class="text-sm text-vc-muted">اشتراک صفحه</div>
+                    <div class="text-3xl font-bold mt-2">۱</div>
+                    <div class="text-xs text-vc-yellow mt-2">نیازمند کنترل میزبان</div>
+                </div>
+                <div class="rounded-lg bg-vc-sidebar border border-vc-border p-4">
+                    <div class="text-sm text-vc-muted">هشدارها</div>
+                    <div class="text-3xl font-bold mt-2">۰</div>
+                    <div class="text-xs text-vc-muted mt-2">نویز، قطعی و گزارش کاربران</div>
+                </div>
+            </div>
+
+            <div class="rounded-lg bg-vc-sidebar border border-vc-border overflow-hidden">
+                <div class="p-4 border-b border-vc-border space-y-4">
+                    <div>
+                        <h2 class="font-semibold">مانیتورینگ نشست‌های زنده</h2>
+                        <p class="text-xs text-vc-muted mt-1">برای جلسه‌های بزرگ، شرکت‌کننده‌ها را جستجو، فیلتر و سریع مدیریت کنید</p>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-[1fr_12rem_12rem_auto] gap-3">
+                        <input id="admin-session-search" type="search" placeholder="جستجوی نام، اتاق یا وضعیت..." class="px-3 py-2 rounded-lg bg-vc-bg border border-vc-border text-right focus:outline-none focus:border-vc-accent">
+                        <select id="admin-session-room-filter" class="px-3 py-2 rounded-lg bg-vc-bg border border-vc-border focus:outline-none focus:border-vc-accent">
+                            <option value="">همه اتاق‌ها</option>
+                            <option value="اتاق عمومی">اتاق عمومی</option>
+                            <option value="اتاق جلسه ۱">اتاق جلسه ۱</option>
+                        </select>
+                        <select id="admin-session-status-filter" class="px-3 py-2 rounded-lg bg-vc-bg border border-vc-border focus:outline-none focus:border-vc-accent">
+                            <option value="">همه وضعیت‌ها</option>
+                            <option value="زنده">زنده</option>
+                            <option value="قطع">میکروفون قطع</option>
+                            <option value="فعال">اشتراک صفحه فعال</option>
+                        </select>
+                        <button type="button" id="admin-session-clear-filters" class="px-4 py-2 rounded-lg bg-vc-channel hover:bg-vc-hover text-sm">پاک کردن فیلتر</button>
+                    </div>
+                </div>
+                <div class="max-h-[32rem] overflow-auto">
+                    <table class="w-full text-sm text-right">
+                        <thead class="sticky top-0 bg-vc-bg/95 text-vc-muted backdrop-blur">
+                            <tr>
+                                <th class="p-3 font-medium">اتاق</th>
+                                <th class="p-3 font-medium">شرکت‌کننده</th>
+                                <th class="p-3 font-medium">میکروفون</th>
+                                <th class="p-3 font-medium">اشتراک صفحه</th>
+                                <th class="p-3 font-medium">وضعیت</th>
+                                <th class="p-3 font-medium">عملیات سریع</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-session-table" class="divide-y divide-vc-border">
+                            <tr class="admin-session-row" data-room="اتاق عمومی" data-user="علی" data-mic="روشن" data-share="غیرفعال" data-status="زنده"><td class="p-3">اتاق عمومی</td><td class="p-3">علی</td><td class="p-3 text-vc-green" data-admin-session-mic>روشن</td><td class="p-3 text-vc-muted">غیرفعال</td><td class="p-3 text-vc-green">زنده</td><td class="p-3 space-x-2 space-x-reverse"><button type="button" data-admin-mute-session class="px-3 py-1.5 rounded bg-vc-yellow/20 text-vc-yellow text-xs">قطع صدا</button><button type="button" data-admin-kick-session class="px-3 py-1.5 rounded bg-vc-red/20 text-vc-red text-xs">اخراج</button></td></tr>
+                            <tr class="admin-session-row" data-room="اتاق عمومی" data-user="رضا" data-mic="قطع" data-share="غیرفعال" data-status="زنده"><td class="p-3">اتاق عمومی</td><td class="p-3">رضا</td><td class="p-3 text-vc-red" data-admin-session-mic>قطع</td><td class="p-3 text-vc-muted">غیرفعال</td><td class="p-3 text-vc-green">زنده</td><td class="p-3 space-x-2 space-x-reverse"><button type="button" data-admin-mute-session class="px-3 py-1.5 rounded bg-vc-yellow/20 text-vc-yellow text-xs">قطع صدا</button><button type="button" data-admin-kick-session class="px-3 py-1.5 rounded bg-vc-red/20 text-vc-red text-xs">اخراج</button></td></tr>
+                            <tr class="admin-session-row" data-room="اتاق جلسه ۱" data-user="مریم" data-mic="روشن" data-share="فعال" data-status="زنده"><td class="p-3">اتاق جلسه ۱</td><td class="p-3">مریم</td><td class="p-3 text-vc-green" data-admin-session-mic>روشن</td><td class="p-3 text-vc-yellow">فعال</td><td class="p-3 text-vc-green">زنده</td><td class="p-3 space-x-2 space-x-reverse"><button type="button" data-admin-mute-session class="px-3 py-1.5 rounded bg-vc-yellow/20 text-vc-yellow text-xs">قطع صدا</button><button type="button" data-admin-kick-session class="px-3 py-1.5 rounded bg-vc-red/20 text-vc-red text-xs">اخراج</button></td></tr>
+                            <tr id="admin-sessions-empty-state" class="hidden">
+                                <td class="p-4 text-vc-muted text-center" colspan="6">شرکت‌کننده‌ای با این فیلتر پیدا نشد.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section data-admin-page="files" class="admin-page hidden space-y-4">
+            <div class="rounded-lg bg-vc-sidebar border border-vc-border overflow-hidden">
+                <div class="p-4 border-b border-vc-border flex items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-semibold">مدیریت فایل‌های مشترک</h2>
+                        <p class="text-xs text-vc-muted mt-1">نمایش فایل‌های ارسال‌شده در اتاق‌ها، وضعیت آپلود و کنترل حذف نمایشی</p>
+                    </div>
+                    <span class="px-3 py-1.5 rounded-lg bg-vc-yellow/20 text-vc-yellow text-xs">UI نمایشی</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-right">
+                        <thead class="bg-vc-bg/60 text-vc-muted">
+                            <tr>
+                                <th class="p-3 font-medium">نام فایل</th>
+                                <th class="p-3 font-medium">نوع</th>
+                                <th class="p-3 font-medium">اتاق</th>
+                                <th class="p-3 font-medium">ارسال‌کننده</th>
+                                <th class="p-3 font-medium">وضعیت</th>
+                                <th class="p-3 font-medium">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-files-table" class="divide-y divide-vc-border">
+                            <tr class="admin-file-row" data-file-name="meeting-notes.pdf" data-file-type="PDF" data-file-room="اتاق جلسه ۱" data-file-sender="مریم" data-file-status="آپلود شده" data-file-risk="کم">
+                                <td class="p-3">meeting-notes.pdf</td>
+                                <td class="p-3">PDF</td>
+                                <td class="p-3">اتاق جلسه ۱</td>
+                                <td class="p-3">مریم</td>
+                                <td class="p-3 text-vc-green">آپلود شده</td>
+                                <td class="p-3 space-x-2 space-x-reverse">
+                                    <button type="button" data-admin-view-file class="px-3 py-1.5 rounded bg-vc-channel hover:bg-vc-hover">مشاهده</button>
+                                    <button type="button" data-admin-delete-file class="px-3 py-1.5 rounded bg-vc-red/20 text-vc-red">حذف</button>
+                                </td>
+                            </tr>
+                            <tr class="admin-file-row" data-file-name="design.png" data-file-type="تصویر" data-file-room="اتاق عمومی" data-file-sender="علی" data-file-status="در حال بررسی" data-file-risk="نیازمند بررسی">
+                                <td class="p-3">design.png</td>
+                                <td class="p-3">تصویر</td>
+                                <td class="p-3">اتاق عمومی</td>
+                                <td class="p-3">علی</td>
+                                <td class="p-3 text-vc-yellow">در حال بررسی</td>
+                                <td class="p-3 space-x-2 space-x-reverse">
+                                    <button type="button" data-admin-view-file class="px-3 py-1.5 rounded bg-vc-channel hover:bg-vc-hover">مشاهده</button>
+                                    <button type="button" data-admin-delete-file class="px-3 py-1.5 rounded bg-vc-red/20 text-vc-red">حذف</button>
+                                </td>
+                            </tr>
+                            <tr id="admin-files-empty-state" class="hidden">
+                                <td class="p-4 text-vc-muted text-center" colspan="6">فایلی برای نمایش وجود ندارد.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section data-admin-page="chat" class="admin-page hidden space-y-4">
+            <div class="grid grid-cols-1 xl:grid-cols-[1fr_22rem] gap-4">
+                <div class="rounded-lg bg-vc-sidebar border border-vc-border overflow-hidden">
+                    <div class="p-4 border-b border-vc-border space-y-3">
+                        <div>
+                            <h2 class="font-semibold">مدیریت گفتگوها</h2>
+                            <p class="text-xs text-vc-muted mt-1">مرور پیام‌ها، حذف پیام مسئله‌دار و کنترل سرعت گفتگو در جلسه‌های بزرگ</p>
+                        </div>
+                        <input id="admin-chat-search" type="search" placeholder="جستجوی اتاق، فرستنده یا متن پیام..." class="w-full px-3 py-2 rounded-lg bg-vc-bg border border-vc-border text-right text-sm focus:outline-none focus:border-vc-accent">
+                    </div>
+                    <div id="admin-chat-list" class="max-h-[32rem] overflow-auto divide-y divide-vc-border text-sm">
+                        <div class="admin-chat-message p-4" data-room="اتاق عمومی" data-user="علی" data-message="سلام، جلسه آماده است؟">
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="font-medium">اتاق عمومی</div>
+                                <span class="text-xs text-vc-muted">علی · ۲ دقیقه پیش</span>
+                            </div>
+                            <p class="mt-2 text-vc-text">سلام، جلسه آماده است؟</p>
+                            <button type="button" data-admin-delete-message class="mt-3 px-3 py-1.5 rounded bg-vc-red/20 text-vc-red text-xs">حذف پیام</button>
+                        </div>
+                        <div class="admin-chat-message p-4" data-room="اتاق جلسه ۱" data-user="سیستم" data-message="کاربر وارد جلسه شد">
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="font-medium">اتاق جلسه ۱</div>
+                                <span class="text-xs text-vc-muted">سیستم · اکنون</span>
+                            </div>
+                            <p class="mt-2 text-vc-muted">کاربر وارد جلسه شد</p>
+                            <button type="button" data-admin-mark-message class="mt-3 px-3 py-1.5 rounded bg-vc-channel hover:bg-vc-hover text-xs">نشانه‌گذاری</button>
+                        </div>
+                        <div id="admin-chat-empty-state" class="hidden p-4 text-center text-vc-muted">
+                            پیامی برای نمایش وجود ندارد.
+                        </div>
+                    </div>
+                </div>
+
+                <aside class="rounded-lg bg-vc-sidebar border border-vc-border p-4">
+                    <h2 class="font-semibold mb-4">تنظیمات گفتگو</h2>
+                    <div class="space-y-3 text-sm">
+                        <label class="flex items-center justify-between gap-3 rounded-lg bg-vc-bg/60 border border-vc-border p-3">
+                            <span>فعال‌سازی گفتگو</span>
+                            <input type="checkbox" checked class="accent-vc-accent">
+                        </label>
+                        <label class="flex items-center justify-between gap-3 rounded-lg bg-vc-bg/60 border border-vc-border p-3">
+                            <span>نمایش پیام‌های سیستمی</span>
+                            <input type="checkbox" checked class="accent-vc-accent">
+                        </label>
+                        <label class="flex items-center justify-between gap-3 rounded-lg bg-vc-bg/60 border border-vc-border p-3">
+                            <span>اجازه ارسال فایل در گفتگو</span>
+                            <input type="checkbox" checked class="accent-vc-accent">
+                        </label>
+                        <label class="flex items-center justify-between gap-3 rounded-lg bg-vc-bg/60 border border-vc-border p-3">
+                            <span>حالت آهسته برای ۱۰۰ نفر</span>
+                            <input type="checkbox" class="accent-vc-accent">
+                        </label>
+                        <label class="flex items-center justify-between gap-3 rounded-lg bg-vc-bg/60 border border-vc-border p-3">
+                            <span>تأیید پیام قبل از نمایش</span>
+                            <input type="checkbox" class="accent-vc-accent">
+                        </label>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <section data-admin-page="settings" class="admin-page hidden space-y-4">
+            <div class="rounded-lg bg-vc-sidebar border border-vc-border p-4">
+                <h2 class="font-semibold mb-4">تنظیمات قابلیت‌ها</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <label class="rounded-lg bg-vc-bg/60 border border-vc-border p-4 flex items-center justify-between gap-3">
+                        <span>گفتگو</span>
+                        <input type="checkbox" checked class="accent-vc-accent">
+                    </label>
+                    <label class="rounded-lg bg-vc-bg/60 border border-vc-border p-4 flex items-center justify-between gap-3">
+                        <span>تخته سفید</span>
+                        <input type="checkbox" checked class="accent-vc-accent">
+                    </label>
+                    <label class="rounded-lg bg-vc-bg/60 border border-vc-border p-4 flex items-center justify-between gap-3">
+                        <span>اشتراک صفحه</span>
+                        <input type="checkbox" checked class="accent-vc-accent">
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <section data-admin-page="branding" class="admin-page hidden space-y-4 text-right">
+            <div class="rounded-lg bg-vc-sidebar border border-vc-border p-4">
+                <h2 class="font-semibold mb-4">کنترل برندینگ</h2>
+                <form onsubmit="applyAdminBranding(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <label class="space-y-1">
+                        <span class="text-sm text-vc-muted">نام برنامه</span>
+                        <input id="admin-brand-name" type="text" value="Gondameet" class="w-full px-3 py-2 rounded-lg bg-vc-bg border border-vc-border text-right focus:outline-none focus:border-vc-accent">
+                    </label>
+                    <label class="space-y-1">
+                        <span class="text-sm text-vc-muted">رنگ اصلی</span>
+                        <input id="admin-theme-color" type="color" value="#7c5cfc" class="w-full h-10 rounded-lg bg-vc-bg border border-vc-border">
+                    </label>
+                    <div class="space-y-2">
+                        <span class="block text-sm text-vc-muted">لوگو</span>
+                        <label id="admin-logo-upload-box" for="admin-logo-file"
+                            ondragover="event.preventDefault(); this.classList.add('border-vc-accent', 'bg-vc-accent/10')"
+                            ondragleave="this.classList.remove('border-vc-accent', 'bg-vc-accent/10')"
+                            ondrop="handleAdminBrandDrop(event, 'logo')"
+                            class="group flex min-h-40 cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-vc-border bg-vc-bg/60 p-5 text-center transition hover:border-vc-accent hover:bg-vc-accent/10">
+                            <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-vc-accent/10 text-vc-accent transition group-hover:bg-vc-accent/20">
+                                <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <path d="M17 8 12 3 7 8"></path>
+                                    <path d="M12 3v12"></path>
+                                </svg>
+                            </div>
+                            <div id="admin-logo-upload-preview" class="flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl bg-vc-accent/20 text-vc-accent text-xl font-bold">G</div>
+                            <div>
+                                <div class="text-sm font-medium text-vc-text">بارگذاری لوگو</div>
+                                <div class="mt-1 text-xs text-vc-muted">فایل تصویر را انتخاب کنید یا اینجا رها کنید</div>
+                            </div>
+                        </label>
+                        <input id="admin-logo-file" type="file" accept="image/*" class="hidden" onchange="handleAdminBrandFile(event, 'logo')">
+                    </div>
+                    <div class="space-y-2">
+                        <span class="block text-sm text-vc-muted">فاوآیکن</span>
+                        <label id="admin-favicon-upload-box" for="admin-favicon-file"
+                            ondragover="event.preventDefault(); this.classList.add('border-vc-accent', 'bg-vc-accent/10')"
+                            ondragleave="this.classList.remove('border-vc-accent', 'bg-vc-accent/10')"
+                            ondrop="handleAdminBrandDrop(event, 'favicon')"
+                            class="group flex min-h-40 cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-vc-border bg-vc-bg/60 p-5 text-center transition hover:border-vc-accent hover:bg-vc-accent/10">
+                            <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-vc-accent/10 text-vc-accent transition group-hover:bg-vc-accent/20">
+                                <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <path d="M17 8 12 3 7 8"></path>
+                                    <path d="M12 3v12"></path>
+                                </svg>
+                            </div>
+                            <div id="admin-favicon-upload-preview" class="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-vc-accent/20 text-vc-accent text-xs font-bold">G</div>
+                            <div>
+                                <div class="text-sm font-medium text-vc-text">بارگذاری فاوآیکن</div>
+                                <div class="mt-1 text-xs text-vc-muted">تصویر کوچک ۳۲×۳۲ یا آیکن برنامه</div>
+                            </div>
+                        </label>
+                        <input id="admin-favicon-file" type="file" accept="image/*,.ico" class="hidden" onchange="handleAdminBrandFile(event, 'favicon')">
+                    </div>
+                    <button type="submit" class="md:col-span-2 px-4 py-2 rounded-lg bg-vc-accent hover:bg-vc-accent/80 text-white">ذخیره و اعمال تغییرات</button>
+                </form>
+            </div>
+
+            <div class="rounded-lg bg-vc-sidebar border border-vc-border p-4">
+                <h2 class="font-semibold mb-4">پیش‌نمایش برند</h2>
+                <div class="flex items-center justify-start gap-4 rounded-lg bg-vc-bg/60 border border-vc-border p-4 text-right">
+                    <div class="min-w-0 flex-1 text-right">
+                        <div id="admin-brand-title-preview" class="text-xl font-bold">Gondameet</div>
+                        <div class="mt-2 flex items-center justify-start gap-2 text-sm text-vc-muted">
+                            <span>فاوآیکن:</span>
+                            <span id="admin-favicon-preview" class="inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-md bg-vc-accent/20 text-vc-accent text-xs font-bold">G</span>
+                        </div>
+                    </div>
+                    <div id="admin-brand-logo-box" class="w-16 h-16 shrink-0 rounded-xl bg-vc-accent/20 text-vc-accent flex items-center justify-center overflow-hidden font-bold text-xl">G</div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+{{end}}

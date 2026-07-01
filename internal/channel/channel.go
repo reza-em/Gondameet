@@ -3,7 +3,7 @@ package channel
 import (
 	"sync"
 
-	"github.com/kidandcat/vocipher/internal/database"
+	"github.com/kidandcat/gondameet/internal/database"
 )
 
 type Channel struct {

@@ -1,4 +1,4 @@
-module github.com/kidandcat/vocipher
+module github.com/kidandcat/gondameet
 
 go 1.25.5
 

@@ -4,7 +4,7 @@ run:
 	CGO_ENABLED=1 go run ./cmd/server/
 
 build:
-	CGO_ENABLED=1 go build -o vocipher ./cmd/server/
+	CGO_ENABLED=1 go build -o gondameet ./cmd/server/
 
 clean:
-	rm -f vocipher vocipher.db vocipher.db-wal vocipher.db-shm
+	rm -f gondameet gondameet.db gondameet.db-wal gondameet.db-shm

@@ -1,8 +1,70 @@
 {{template "layout.html" .}}
 {{define "content"}}
-<div id="app" class="flex h-screen">
+<div id="lobby" dir="rtl" class="min-h-screen bg-vc-bg text-vc-text flex items-center justify-center p-6">
+    <div class="w-full max-w-2xl">
+        <div class="mb-6">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="w-10 h-10 rounded-lg bg-vc-accent/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-vc-accent" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+                        <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold" data-i18n="rooms_title">اتاق‌های جلسه</h1>
+                    <p class="text-sm text-vc-muted mt-1" data-i18n="rooms_subtitle">یک اتاق را انتخاب کنید و وارد محیط صدا شوید</p>
+                    <div id="lobby-room-event" class="mt-3 text-sm"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-vc-sidebar border border-vc-border rounded-lg overflow-hidden">
+            <div class="p-4 border-b border-vc-border flex items-center justify-between gap-3">
+                <span class="text-sm font-medium text-vc-muted" data-i18n="rooms">اتاق‌ها</span>
+                <button type="button" onclick="enterLobbyRoom('new_room')"
+                    class="px-4 py-2 rounded-lg bg-vc-accent/20 hover:bg-vc-accent/30 text-vc-accent text-sm font-medium transition">
+                    <span data-i18n="create_room">ساخت اتاق جدید</span>
+                </button>
+            </div>
+            <div class="divide-y divide-vc-border">
+                <div class="p-4 flex items-center justify-between gap-4">
+                    <div>
+                        <div class="font-medium" data-i18n="room_public">اتاق عمومی</div>
+                        <div class="text-xs text-vc-muted mt-1" data-i18n="room_public_desc">برای گفتگوهای روزمره</div>
+                    </div>
+                    <button type="button" onclick="enterLobbyRoom('room_public')"
+                        class="px-4 py-2 rounded-lg bg-vc-channel hover:bg-vc-hover text-vc-text text-sm font-medium transition">
+                        <span data-i18n="join_room">ورود به اتاق</span>
+                    </button>
+                </div>
+                <div class="p-4 flex items-center justify-between gap-4">
+                    <div>
+                        <div class="font-medium" data-i18n="room_meeting_1">اتاق جلسه ۱</div>
+                        <div class="text-xs text-vc-muted mt-1" data-i18n="room_meeting_1_desc">برای جلسه‌های کاری</div>
+                    </div>
+                    <button type="button" onclick="enterLobbyRoom('room_meeting_1')"
+                        class="px-4 py-2 rounded-lg bg-vc-channel hover:bg-vc-hover text-vc-text text-sm font-medium transition">
+                        <span data-i18n="join_room">ورود به اتاق</span>
+                    </button>
+                </div>
+                <div class="p-4 flex items-center justify-between gap-4">
+                    <div>
+                        <div class="font-medium" data-i18n="room_test">اتاق تست</div>
+                        <div class="text-xs text-vc-muted mt-1" data-i18n="room_test_desc">برای بررسی صدا و اتصال</div>
+                    </div>
+                    <button type="button" onclick="enterLobbyRoom('room_test')"
+                        class="px-4 py-2 rounded-lg bg-vc-channel hover:bg-vc-hover text-vc-text text-sm font-medium transition">
+                        <span data-i18n="join_room">ورود به اتاق</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="app" dir="rtl" class="hidden flex flex-row h-screen">
     <!-- Sidebar -->
-    <div class="w-72 bg-vc-sidebar flex flex-col border-r border-vc-border">
+    <div class="w-72 bg-vc-sidebar flex flex-col border-l border-vc-border">
         <!-- Header -->
         <div class="p-4 border-b border-vc-border">
             <div class="flex items-center justify-between">
@@ -13,8 +75,27 @@
                             <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
                         </svg>
                     </div>
-                    <span class="font-bold text-lg">Vocipher</span>
+                    <span class="font-bold text-lg" data-i18n="brand">Gondameet</span>
                 </div>
+            </div>
+        </div>
+
+        <!-- Room State -->
+        <div id="room-state-panel" class="hidden p-3 border-b border-vc-border text-right">
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="min-w-0">
+                    <div class="text-xs text-vc-muted" data-i18n="active_room">اتاق فعال</div>
+                    <div id="sidebar-room-name" class="text-sm font-medium text-vc-text truncate"></div>
+                </div>
+                <button type="button" onclick="leaveLobbyRoom()"
+                    class="px-3 py-1.5 rounded-lg bg-vc-red/20 hover:bg-vc-red/30 text-vc-red text-xs font-medium transition">
+                    <span data-i18n="leave_room">خروج از اتاق</span>
+                </button>
+            </div>
+            <div id="room-event-message" class="mb-3 text-xs text-vc-green"></div>
+            <div>
+                <div class="text-xs text-vc-muted mb-2" data-i18n="participants">کاربران حاضر</div>
+                <div id="room-participants" class="space-y-1"></div>
             </div>
         </div>
 
@@ -22,7 +103,7 @@
         <div class="p-3 border-b border-vc-border">
             <form hx-post="/channels" hx-target="#channel-list" hx-swap="innerHTML" hx-on::after-request="this.reset()">
                 <div class="flex gap-2">
-                    <input type="text" name="name" required placeholder="New channel..."
+                    <input type="text" name="name" required placeholder="نام کانال جدید..." data-i18n-placeholder="channel_name_placeholder"
                         class="flex-1 px-3 py-1.5 bg-vc-bg border border-vc-border rounded-lg text-sm text-vc-text placeholder-vc-muted focus:outline-none focus:border-vc-accent transition">
                     <button type="submit"
                         class="px-3 py-1.5 bg-vc-accent hover:bg-vc-accent/80 text-white text-sm font-medium rounded-lg transition">
@@ -48,11 +129,11 @@
                     </div>
                     <div>
                         <div class="text-sm font-medium">{{.User.Username}}</div>
-                        <div class="text-xs text-vc-green" id="connection-status">Connected</div>
+                        <div class="text-xs text-vc-green" id="connection-status" data-i18n="system_messages.connected">متصل</div>
                     </div>
                 </div>
                 <div class="flex items-center gap-1">
-                    <button id="btn-mute" onclick="toggleMute()" title="Toggle Mute"
+                    <button id="btn-mute" onclick="toggleMute()" title="قطع یا وصل میکروفون" data-i18n-title="mic_off"
                         class="p-2 rounded-lg hover:bg-vc-hover transition text-vc-muted hover:text-vc-text">
                         <svg id="icon-mic" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
@@ -62,7 +143,7 @@
                             <path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z"/>
                         </svg>
                     </button>
-                    <a href="/logout" class="p-2 rounded-lg hover:bg-vc-hover transition text-vc-muted hover:text-vc-red" title="Log out">
+                    <a href="/logout" class="p-2 rounded-lg hover:bg-vc-hover transition text-vc-muted hover:text-vc-red" title="خروج" data-i18n-title="logout">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                         </svg>
@@ -74,27 +155,111 @@
 
     <!-- Main Content -->
     <div class="flex-1 flex flex-col bg-vc-bg">
+        <div id="room-entry-banner" class="hidden px-6 py-3 border-b border-vc-border bg-vc-sidebar/50 text-sm text-vc-muted">
+            <div class="flex items-center justify-between gap-3">
+                <div>
+                    <span data-i18n="room_entering">در حال ورود به:</span> <span id="active-room-name" class="text-vc-text font-medium"></span>
+                </div>
+                <button type="button" onclick="toggleMeetingChat()"
+                    class="px-3 py-1.5 rounded-lg bg-vc-channel hover:bg-vc-hover text-vc-text text-xs font-medium transition">
+                    <span data-i18n="chat">گفتگو</span>
+                </button>
+            </div>
+        </div>
         <div id="main-content" class="flex-1 flex items-center justify-center">
             <div class="text-center text-vc-muted">
                 <svg class="w-20 h-20 mx-auto mb-4 opacity-20" fill="currentColor" viewBox="0 0 24 24">
                     <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
                     <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
                 </svg>
-                <p class="text-lg font-medium">Select a voice channel</p>
-                <p class="text-sm mt-1">Click a channel to join and start talking</p>
+                <p class="text-lg font-medium" data-i18n="empty_states.select_voice_channel">یک کانال صوتی انتخاب کنید</p>
+                <p class="text-sm mt-1" data-i18n="empty_states.select_voice_channel_hint">برای پیوستن و شروع گفتگو روی یک کانال کلیک کنید</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Meeting Chat -->
+    <aside id="meeting-chat-panel" dir="rtl" class="hidden w-80 bg-vc-sidebar border-r border-vc-border flex flex-col text-right">
+        <div class="p-4 border-b border-vc-border">
+            <div class="flex items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-sm font-semibold text-vc-text" data-i18n="meeting_chat">گفتگوی جلسه</h2>
+                    <p class="text-xs text-vc-muted mt-1" data-i18n="chat_hint">پیام‌ها فقط در همین نشست نمایش داده می‌شوند</p>
+                </div>
+                <button type="button" onclick="toggleMeetingChat()"
+                    class="p-2 rounded-lg hover:bg-vc-hover text-vc-muted hover:text-vc-text transition"
+                    title="بستن گفتگو" data-i18n-title="close_chat">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="meeting-chat-messages" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+        <form onsubmit="handleMeetingChatSubmit(event)" class="p-3 border-t border-vc-border">
+            <div class="flex gap-2 mb-2">
+                <input id="meeting-chat-input" type="text" dir="rtl" autocomplete="off"
+                    placeholder="پیام خود را بنویسید..." data-i18n-placeholder="message_placeholder"
+                    class="flex-1 min-w-0 px-3 py-2 bg-vc-bg border border-vc-border rounded-lg text-sm text-vc-text placeholder-vc-muted focus:outline-none focus:border-vc-accent transition text-right">
+                <button type="submit"
+                    class="px-4 py-2 rounded-lg bg-vc-accent hover:bg-vc-accent/80 text-white text-sm font-medium transition">
+                    <span data-i18n="send">ارسال</span>
+                </button>
+            </div>
+            <div>
+                <label for="meeting-file-input"
+                    class="inline-flex cursor-pointer items-center gap-2 px-3 py-2 rounded-lg bg-vc-channel hover:bg-vc-hover text-vc-text text-xs font-medium transition">
+                    <span data-i18n="send_file">📎 ارسال فایل</span>
+                </label>
+                <input id="meeting-file-input" type="file" class="hidden" onchange="handleMeetingFileSelect(event)">
+            </div>
+        </form>
+    </aside>
+
+    <!-- Whiteboard -->
+    <div id="whiteboard-modal" dir="rtl" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm p-6">
+        <div class="h-full bg-vc-bg border border-vc-border rounded-lg overflow-hidden flex flex-row text-right shadow-2xl">
+            <aside class="w-52 bg-vc-sidebar border-l border-vc-border p-4 flex flex-col gap-3">
+                <div>
+                    <h2 class="text-lg font-bold text-vc-text" data-i18n="whiteboard">تخته سفید</h2>
+                    <p class="text-xs text-vc-green mt-1" data-i18n="shared_viewing">در حال مشاهده مشترک</p>
+                </div>
+                <button type="button" onclick="setWhiteboardTool('pen')" id="whiteboard-pen-btn"
+                    class="px-3 py-2 rounded-lg bg-vc-accent/20 text-vc-accent text-sm font-medium transition">
+                    <span data-i18n="pen">قلم</span>
+                </button>
+                <button type="button" onclick="setWhiteboardTool('eraser')" id="whiteboard-eraser-btn"
+                    class="px-3 py-2 rounded-lg bg-vc-channel hover:bg-vc-hover text-vc-muted text-sm font-medium transition">
+                    <span data-i18n="eraser">پاک‌کن</span>
+                </button>
+                <button type="button" onclick="clearWhiteboard()"
+                    class="px-3 py-2 rounded-lg bg-vc-red/20 hover:bg-vc-red/30 text-vc-red text-sm font-medium transition">
+                    <span data-i18n="clear">پاک کردن</span>
+                </button>
+                <button type="button" onclick="saveWhiteboardUI()"
+                    class="px-3 py-2 rounded-lg bg-vc-channel hover:bg-vc-hover text-vc-text text-sm font-medium transition">
+                    <span data-i18n="save">ذخیره</span>
+                </button>
+                <div id="whiteboard-status" class="text-xs text-vc-muted min-h-[1rem]"></div>
+                <button type="button" onclick="toggleWhiteboard()"
+                    class="mt-auto px-3 py-2 rounded-lg bg-vc-channel hover:bg-vc-hover text-vc-text text-sm font-medium transition">
+                    <span data-i18n="close">بستن</span>
+                </button>
+            </aside>
+            <div class="flex-1 p-4 bg-vc-bg">
+                <canvas id="whiteboard-canvas" class="w-full h-full bg-white rounded-lg cursor-crosshair touch-none"></canvas>
             </div>
         </div>
     </div>
 </div>
 
-<script src="/static/js/app.js?v={{.CacheBust}}"></script>
 {{end}}
 
 {{define "channel-list"}}
 {{range .Channels}}
 <div class="channel-item mb-1 fade-in" data-channel-id="{{.ID}}">
     <button data-ch-id="{{.ID}}" data-ch-name="{{.Name}}" onclick="joinChannel(+this.dataset.chId, this.dataset.chName)"
-        class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-vc-hover transition group text-left">
+        class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-vc-hover transition group text-right">
         <div class="flex-shrink-0 w-8 h-8 rounded-lg bg-vc-channel flex items-center justify-center group-hover:bg-vc-accent/20 transition">
             <svg class="w-4 h-4 text-vc-muted group-hover:text-vc-accent transition" fill="currentColor" viewBox="0 0 24 24">
                 <path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/>
@@ -105,13 +270,13 @@
             <div class="channel-user-count text-xs text-vc-muted" id="ch-count-{{.ID}}"></div>
         </div>
     </button>
-    <div class="channel-users ml-10 space-y-0.5" id="ch-users-{{.ID}}"></div>
+    <div class="channel-users mr-10 space-y-0.5" id="ch-users-{{.ID}}"></div>
 </div>
 {{end}}
 {{if not .Channels}}
 <div class="text-center text-vc-muted text-sm py-8">
-    <p>No channels yet</p>
-    <p class="text-xs mt-1">Create one above to get started</p>
+    <p data-i18n="empty_states.no_channels">هنوز کانالی وجود ندارد</p>
+    <p class="text-xs mt-1" data-i18n="empty_states.create_channel_hint">برای شروع، از بالا یک کانال بسازید</p>
 </div>
 {{end}}
 {{end}}

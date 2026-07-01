@@ -1,15 +1,18 @@
 <!DOCTYPE html>
-<html lang="en" class="h-full">
+<html lang="fa" dir="rtl" class="h-full">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vocipher</title>
+    <title>Gondameet</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'IRANYekan', 'Yekan', 'sans-serif'],
+                    },
                     colors: {
                         vc: {
                             bg: '#0f0f13',
@@ -33,8 +36,22 @@
     <script src="https://unpkg.com/htmx.org@2.0.4"></script>
     <script src="https://unpkg.com/htmx-ext-ws@2.0.3/ws.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-        body { font-family: 'Inter', sans-serif; }
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap');
+        html, body {
+            --vc-admin-accent: #7c5cfc;
+            font-family: Vazirmatn, IRANYekan, Yekan, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+        html[dir="rtl"] body { direction: rtl; text-align: right; }
+        html[dir="ltr"] body { direction: ltr; text-align: left; }
+        button, input, textarea, select {
+            font: inherit;
+        }
+        *, ::before, ::after {
+            font-family: inherit;
+        }
         .speaking-ring { animation: pulse-ring 1.5s ease-in-out infinite; }
         @keyframes pulse-ring {
             0%, 100% { box-shadow: 0 0 0 0 rgba(124, 92, 252, 0.4); }
@@ -45,9 +62,63 @@
             from { opacity: 0; transform: translateY(-4px); }
             to { opacity: 1; transform: translateY(0); }
         }
+        body.has-admin-dashboard #global-language-control,
+        body:has(#admin-dashboard) #global-language-control {
+            top: auto;
+            right: auto;
+            bottom: 1rem;
+            left: 1rem;
+        }
+        #admin-dashboard .bg-vc-accent {
+            background-color: var(--vc-admin-accent) !important;
+        }
+        #admin-dashboard .text-vc-accent {
+            color: var(--vc-admin-accent) !important;
+        }
+        #admin-dashboard .border-vc-accent {
+            border-color: var(--vc-admin-accent) !important;
+        }
+        #admin-dashboard .focus\:border-vc-accent:focus {
+            border-color: var(--vc-admin-accent) !important;
+        }
+        #admin-dashboard .bg-vc-accent\/20 {
+            background-color: color-mix(in srgb, var(--vc-admin-accent) 20%, transparent) !important;
+        }
+        #admin-dashboard .bg-vc-accent\/10,
+        #admin-dashboard .hover\:bg-vc-accent\/10:hover {
+            background-color: color-mix(in srgb, var(--vc-admin-accent) 10%, transparent) !important;
+        }
+        #admin-dashboard .hover\:bg-vc-accent\/80:hover {
+            background-color: color-mix(in srgb, var(--vc-admin-accent) 80%, black) !important;
+        }
+        html[dir="ltr"] #admin-dashboard {
+            direction: ltr;
+            text-align: left;
+        }
+        html[dir="ltr"] #admin-dashboard .text-right {
+            text-align: left !important;
+        }
+        html[dir="ltr"] #admin-dashboard aside {
+            border-left-width: 0;
+            border-right: 1px solid #2a2a3a;
+        }
+        html[dir="ltr"] #admin-dashboard .space-x-reverse > :not([hidden]) ~ :not([hidden]) {
+            --tw-space-x-reverse: 0;
+        }
     </style>
 </head>
 <body class="h-full bg-vc-bg text-vc-text dark">
+    <label id="global-language-control" class="fixed top-3 end-3 z-[60] flex items-center gap-2 rounded-lg border border-vc-border bg-vc-sidebar/95 px-3 py-2 text-xs text-vc-muted shadow-lg shadow-black/20 backdrop-blur">
+        <span data-i18n="language">زبان</span>
+        <select id="language-switcher" aria-label="انتخاب زبان" onchange="loadLang(this.value); this.blur()"
+            class="cursor-pointer bg-vc-bg border border-vc-border rounded-md px-2 py-1 text-vc-text transition hover:border-vc-accent focus:outline-none focus:border-vc-accent focus:ring-2 focus:ring-vc-accent/20">
+            <option value="fa">فارسی</option>
+            <option value="en">English</option>
+            <option value="de">Deutsch</option>
+            <option value="ru">Русский</option>
+        </select>
+    </label>
     {{block "content" .}}{{end}}
+    <script src="/static/js/app.js"></script>
 </body>
 </html>

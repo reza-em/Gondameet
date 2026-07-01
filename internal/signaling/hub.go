@@ -7,9 +7,9 @@ import (
 	"sync"
 
 	"github.com/gorilla/websocket"
-	"github.com/kidandcat/vocipher/internal/auth"
-	"github.com/kidandcat/vocipher/internal/channel"
-	rtc "github.com/kidandcat/vocipher/internal/webrtc"
+	"github.com/kidandcat/gondameet/internal/auth"
+	"github.com/kidandcat/gondameet/internal/channel"
+	rtc "github.com/kidandcat/gondameet/internal/webrtc"
 )
 
 var upgrader = websocket.Upgrader{
